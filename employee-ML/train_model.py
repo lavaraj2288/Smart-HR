@@ -63,10 +63,13 @@ preprocessor = ColumnTransformer(
 )
 
 # -------------------------------------------------
-# MODEL
+# MODEL (Optimized for low-memory & cloud free tier)
 # -------------------------------------------------
 model = RandomForestClassifier(
-    n_estimators=200,
+    n_estimators=60,
+    max_depth=12,
+    min_samples_split=10,
+    min_samples_leaf=4,
     random_state=42,
     class_weight="balanced",
     n_jobs=-1
@@ -83,7 +86,7 @@ pipeline = Pipeline([
 pipeline.fit(X, y)
 
 # -------------------------------------------------
-# SAVE PIPELINE
+# SAVE PIPELINE (Compressed)
 # -------------------------------------------------
 os.makedirs(os.path.join(BASE_DIR, "model"), exist_ok=True)
 
@@ -93,7 +96,8 @@ joblib.dump(
         "categorical_cols": categorical_cols,
         "numerical_cols": numerical_cols
     },
-    os.path.join(BASE_DIR, "model", "attrition_pipeline.pkl")
+    os.path.join(BASE_DIR, "model", "attrition_pipeline.pkl"),
+    compress=3
 )
 
 print("✅ MODEL TRAINED & SAVED SUCCESSFULLY")
